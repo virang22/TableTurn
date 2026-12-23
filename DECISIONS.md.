@@ -25,3 +25,5 @@ Assumptions
 - Day close shows cash and card at minimum.
 - Banquet confirmation shows total, advance and balance.
 - Plan the acceptance test for 5 January.
+- Bookings dated "after Eid" are loaded as "date to be confirmed", keeping the original text. No venue slot is blocked until the banquet desk confirms the date.
+- Month-only dates are handled the same way: no day is guessed, and they are flagged in the row report.
