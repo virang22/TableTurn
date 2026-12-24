@@ -1,0 +1,31 @@
+# Decision Log
+
+## 23 Dec: answers from Zeba Rizvi
+
+### Confirmed
+
+- Chicken, mutton and veg biryani have separate batches.
+- A handi cannot be collected at another outlet.
+- Silver: 1 biryani, 2 curries, 1 kebab, 2 breads, 1 dessert. Gold adds a kebab and a dessert. Platinum adds galouti and nihari.
+- Half plate is 60% of full price, rounded to Rs 10.
+- Use the higher number in a guest range. Dates without a year are this season.
+- Load duplicate menu rows once.
+
+### Assumptions
+
+- 28 plates per 10 kg batch by default.
+- Unsold plates are lost at batch close.
+- Booked handis are not reallocated; flag them to the banquet desk.
+- Use the slot the booking time falls in.
+- "paid" means received; blank means zero.
+- Custom items load as separate line items.
+- Use the most frequent station for each dish.
+- Aminabad Nihari/paya timing applies to Aminabad only.
+- Load without a half price where none is given.
+- No guest reduction within 72 hours without Zeba's approval.
+- No advance refund until confirmed.
+- Day close shows cash and card at minimum.
+- Banquet confirmation shows total, advance and balance.
+- Plan the acceptance test for 5 January.
+- Bookings dated "after Eid" are loaded as "date to be confirmed", keeping the original text. No venue slot is blocked until the banquet desk confirms the date.
+- Month-only dates are handled the same way: no day is guessed, and they are flagged in the row report.
