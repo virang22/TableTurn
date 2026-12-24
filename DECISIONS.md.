@@ -2,7 +2,8 @@
 
 ## 23 Dec: answers from Zeba Rizvi
 
-Confirmed
+### Confirmed
+
 - Chicken, mutton and veg biryani have separate batches.
 - A handi cannot be collected at another outlet.
 - Silver: 1 biryani, 2 curries, 1 kebab, 2 breads, 1 dessert. Gold adds a kebab and a dessert. Platinum adds galouti and nihari.
@@ -10,7 +11,8 @@ Confirmed
 - Use the higher number in a guest range. Dates without a year are this season.
 - Load duplicate menu rows once.
 
-Assumptions
+### Assumptions
+
 - 28 plates per 10 kg batch by default.
 - Unsold plates are lost at batch close.
 - Booked handis are not reallocated; flag them to the banquet desk.
@@ -26,3 +28,4 @@ Assumptions
 - Banquet confirmation shows total, advance and balance.
 - Plan the acceptance test for 5 January.
 - Bookings dated "after Eid" are loaded as "date to be confirmed", keeping the original text. No venue slot is blocked until the banquet desk confirms the date.
+- Month-only dates are handled the same way: no day is guessed, and they are flagged in the row report.
