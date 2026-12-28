@@ -1,5 +1,8 @@
 
 import express, { Request, Response } from "express";
+import { PrismaClient } from "./generated/prisma/client";
+
+const prisma = new PrismaClient();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -15,6 +18,16 @@ app.get("/health", (req: Request, res: Response) => {
     status: "success",
     message: "TableTurn API is running",
   });
+});
+
+app.get("/api/v1/outlets/:id/menu", async (req: Request, res: Response) => {
+  const items = await prisma.menuItem.findMany({
+    where: {
+      company: "Nawabi Dastarkhwan",
+      outlet: String(req.params.id).toUpperCase(),
+    },
+  });
+  res.json(items);
 });
 
 app.listen(PORT, () => {
