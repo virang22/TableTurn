@@ -1,4 +1,3 @@
-
 {
   "name": "tableturn",
   "version": "1.0.0",
@@ -8,7 +7,8 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "test": "npm run build && node --test dist/orders/order.validation.test.js dist/orders/order.status.test.js"
   },
   "keywords": [
     "tableturn",
