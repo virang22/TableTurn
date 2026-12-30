@@ -2,6 +2,8 @@
 import express, { Request, Response } from "express";
 import { PrismaClient } from "./generated/prisma/client";
 
+import { onSale } from "./menu-rules";
+
 const prisma = new PrismaClient();
 import orderRoutes from "./orders/order.routes";
 
@@ -22,13 +24,13 @@ app.get("/health", (req: Request, res: Response) => {
 });
 
 app.get("/api/v1/outlets/:id/menu", async (req: Request, res: Response) => {
+  // ?at= is only for testing other days; ignored in production
+  const test = process.env.NODE_ENV !== "production" ? req.query.at : undefined;
+  const at = test ? new Date(String(test)) : new Date();
   const items = await prisma.menuItem.findMany({
-    where: {
-      company: "Nawabi Dastarkhwan",
-      outlet: String(req.params.id).toUpperCase(),
-    },
+    where: { company: "Nawabi Dastarkhwan", outlet: String(req.params.id).toUpperCase(), available: true },
   });
-  res.json(items);
+  res.json(items.filter((item) => onSale(item.timeSlot, at)));
 });
 // Order Management API
 app.use("/api/v1/orders", orderRoutes);

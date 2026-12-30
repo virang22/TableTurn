@@ -25,6 +25,7 @@ model MenuItem {
   halfPrice Int?
   station   String
   timeSlot  String?
+  available Boolean @default(true)
 
   @@unique([company, code])
 }

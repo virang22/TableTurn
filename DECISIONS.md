@@ -32,3 +32,7 @@
 
 - Assumption: the menu file has no choices column, so no choices are loaded.
 - Assumption: "morning" means before 12 noon India time.
+
+- 30 Dec (Zeba): online banquet self-booking is not in Release 1.0; recorded as a later-release item.
+
+- Assumption: only the first row of a duplicate code is counted and saved. A dish with a station tie stays unavailable until Zeba confirms its station.
