@@ -45,7 +45,7 @@ export function validateCreateOrder(
 
     if (
       typeof orderItem.quantity !== "number" ||
-      !Number.isInteger(orderItem.quantity) ||
+      !Number.isSafeInteger(orderItem.quantity) ||
       orderItem.quantity <= 0
     ) {
       return { valid: false, message: "Quantity must be a positive integer" };
