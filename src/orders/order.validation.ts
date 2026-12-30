@@ -37,6 +37,14 @@ export function validateCreateOrder(
     const orderItem = item as Record<string, unknown>;
 
     if (
+      orderItem.plateSize !== undefined &&
+      orderItem.plateSize !== "full" &&
+      orderItem.plateSize !== "half"
+    ) {
+      return { valid: false, message: "Invalid plate size" };
+    }
+
+    if (
       typeof orderItem.itemId !== "string" ||
       orderItem.itemId.trim() === ""
     ) {

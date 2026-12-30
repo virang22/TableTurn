@@ -114,3 +114,43 @@ test("Reject NaN quantity", () => {
 
   assert.equal(result.valid, false);
 });
+
+test("Accept full plate selection", () => {
+  const result = validateCreateOrder({
+    source: "counter",
+    items: [{ itemId: "ND505", quantity: 2, plateSize: "full" }],
+  });
+  assert.equal(result.valid, true);
+});
+
+test("Accept half plate selection", () => {
+  const result = validateCreateOrder({
+    source: "counter",
+    items: [{ itemId: "ND505", quantity: 2, plateSize: "half" }],
+  });
+  assert.equal(result.valid, true);
+});
+
+test("Reject invalid plate size", () => {
+  const result = validateCreateOrder({
+    source: "counter",
+    items: [{ itemId: "ND505", quantity: 2, plateSize: "large" }],
+  });
+  assert.equal(result.valid, false);
+});
+
+test("Reject null plate size", () => {
+  const result = validateCreateOrder({
+    source: "counter",
+    items: [{ itemId: "ND505", quantity: 2, plateSize: null }],
+  });
+  assert.equal(result.valid, false);
+});
+
+test("Accept existing orders without plate size", () => {
+  const result = validateCreateOrder({
+    source: "counter",
+    items: [{ itemId: "ND505", quantity: 2 }],
+  });
+  assert.equal(result.valid, true);
+});

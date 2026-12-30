@@ -1,3 +1,5 @@
+import { PlateSize } from "./order.pricing";
+
 export type OrderSource =
   | "counter"
   | "captain"
@@ -12,6 +14,7 @@ export type OrderStatus =
   | "cancelled";
 
 export interface OrderItemInput {
+  plateSize?: PlateSize;
   itemId: string;
   quantity: number;
 }
