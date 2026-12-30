@@ -1,5 +1,8 @@
 
 import express, { Request, Response } from "express";
+import { PrismaClient } from "./generated/prisma/client";
+
+const prisma = new PrismaClient();
 import orderRoutes from "./orders/order.routes";
 
 const app = express();
@@ -18,6 +21,15 @@ app.get("/health", (req: Request, res: Response) => {
   });
 });
 
+app.get("/api/v1/outlets/:id/menu", async (req: Request, res: Response) => {
+  const items = await prisma.menuItem.findMany({
+    where: {
+      company: "Nawabi Dastarkhwan",
+      outlet: String(req.params.id).toUpperCase(),
+    },
+  });
+  res.json(items);
+});
 // Order Management API
 app.use("/api/v1/orders", orderRoutes);
 

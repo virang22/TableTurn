@@ -1,0 +1,30 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model MenuItem {
+  id        Int    @id @default(autoincrement())
+  company   String
+  outlet    String
+  code      String
+  section   String
+  name      String
+  fullPrice Int?
+  halfPrice Int?
+  station   String
+  timeSlot  String?
+
+  @@unique([company, code])
+}

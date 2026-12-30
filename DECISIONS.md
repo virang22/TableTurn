@@ -29,3 +29,6 @@
 - Plan the acceptance test for 5 January.
 - Bookings dated "after Eid" are loaded as "date to be confirmed", keeping the original text. No venue slot is blocked until the banquet desk confirms the date.
 - Month-only dates are handled the same way: no day is guessed, and they are flagged in the row report.
+
+- Assumption: the menu file has no choices column, so no choices are loaded.
+- Assumption: "morning" means before 12 noon India time.

@@ -5,4 +5,12 @@ dist/
 !.env.example
 .DS_Store
 npm-debug.log*
+
+/src/generated/prisma
+
+node_modules
+.env
+dist
+src/generated
+data/
 .vs/
