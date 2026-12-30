@@ -2,6 +2,8 @@ import { writeFileSync } from "node:fs";
 import ExcelJS from "exceljs";
 import { PrismaClient } from "./generated/prisma/client";
 
+import { pickStation } from "./menu-rules";
+
 const prisma = new PrismaClient();
 const company = "Nawabi Dastarkhwan";
 
@@ -22,12 +24,9 @@ async function main() {
     rows.push(r);
   });
 
-  // most frequent kitchen station for each dish
-  const counts: Record<string, Record<string, number>> = {};
-  for (const r of new Map(rows.map((r) => [r.CODE, r])).values()) {
-    const c = (counts[r.DISH] ??= {});
-    c[r.KITCHEN] = (c[r.KITCHEN] ?? 0) + 1;
-  }
+  // first row of each code is used both for counting and for saving
+  const codes = new Set<string>();
+  const unique = rows.filter((r) => !codes.has(r.CODE) && codes.add(r.CODE));
 
   const price = (s: string) => {
     const digits = s.replace(/rs|\/-|,|\s/gi, "");
@@ -55,16 +54,15 @@ async function main() {
       notes.push("half price worked out at 60%");
     }
 
-    const ranked = Object.entries(counts[r.DISH]).sort((a, b) => b[1] - a[1]);
-    const station = ranked[0][0];
-    if (ranked[1] && ranked[1][1] === ranked[0][1]) notes.push("station tie - confirm");
+    const { station, tie } = pickStation(unique.filter((u) => u.DISH === r.DISH).map((u) => u.KITCHEN));
+    if (tie) notes.push("station tie - unavailable until confirmed");
     if (station !== r.KITCHEN) notes.push(`station ${r.KITCHEN} changed to ${station}`);
 
     let timeSlot: string | null = null;
     if (r.ACTIVE.toLowerCase() === "fri only") timeSlot = "Friday only";
     if (r.OUTLET === "AMINABAD" && /nihari|paya/i.test(r.DISH)) timeSlot = "Friday and Sunday morning";
 
-    const item = { outlet: r.OUTLET, section: r.SECTION, name: r.DISH, fullPrice, halfPrice, station, timeSlot };
+    const item = { outlet: r.OUTLET, section: r.SECTION, name: r.DISH, fullPrice, halfPrice, station, timeSlot, available: !tie };
     await prisma.menuItem.upsert({
       where: { company_code: { company, code: r.CODE } },
       update: item,

@@ -8,7 +8,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/index.js",
-    "test": "npm run build && node --test dist/orders/order.validation.test.js dist/orders/order.status.test.js dist/orders/order.calculation.test.js dist/orders/order.service.test.js"
+    "test": "npm run build && node --test dist/orders/order.validation.test.js dist/orders/order.status.test.js dist/orders/order.calculation.test.js dist/orders/order.service.test.js dist/menu.rules.test.js"
   },
   "keywords": [
     "tableturn",

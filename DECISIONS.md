@@ -35,4 +35,4 @@
 
 - 30 Dec (Zeba): online banquet self-booking is not in Release 1.0; recorded as a later-release item.
 
-- Assumption: duplicate rows are counted once for the most frequent station. On a tie, the station seen first in the file is used until Zeba confirms.
+- Assumption: only the first row of a duplicate code is counted and saved. A dish with a station tie stays unavailable until Zeba confirms its station.

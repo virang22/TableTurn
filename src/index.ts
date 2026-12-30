@@ -2,6 +2,8 @@
 import express, { Request, Response } from "express";
 import { PrismaClient } from "./generated/prisma/client";
 
+import { onSale } from "./menu-rules";
+
 const prisma = new PrismaClient();
 import orderRoutes from "./orders/order.routes";
 
@@ -21,22 +23,12 @@ app.get("/health", (req: Request, res: Response) => {
   });
 });
 
-function onSale(timeSlot: string | null, at: Date) {
-  if (!timeSlot) return true;
-  const timeZone = "Asia/Kolkata";
-  const day = at.toLocaleDateString("en-US", { timeZone, weekday: "short" });
-  const hour = Number(at.toLocaleTimeString("en-GB", { timeZone, hourCycle: "h23" }).slice(0, 2));
-  if (timeSlot === "Friday only") return day === "Fri";
-  if (timeSlot === "Friday and Sunday morning") return (day === "Fri" || day === "Sun") && hour < 12;
-  return false;
-}
-
 app.get("/api/v1/outlets/:id/menu", async (req: Request, res: Response) => {
   // ?at= is only for testing other days; ignored in production
   const test = process.env.NODE_ENV !== "production" ? req.query.at : undefined;
   const at = test ? new Date(String(test)) : new Date();
   const items = await prisma.menuItem.findMany({
-    where: { company: "Nawabi Dastarkhwan", outlet: String(req.params.id).toUpperCase() },
+    where: { company: "Nawabi Dastarkhwan", outlet: String(req.params.id).toUpperCase(), available: true },
   });
   res.json(items.filter((item) => onSale(item.timeSlot, at)));
 });
