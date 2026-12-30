@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "prisma generate && tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "test": "npm run build && node --test dist/orders/order.validation.test.js dist/orders/order.status.test.js dist/orders/order.calculation.test.js dist/orders/order.service.test.js"
   },
   "keywords": [
     "tableturn",
@@ -28,5 +29,9 @@
     "prisma": "^6.19.3",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "deepmerge-ts": "^8.0.0",
+    "effect": "^3.22.1"
   }
 }
