@@ -24,7 +24,7 @@ async function main() {
 
   // most frequent kitchen station for each dish
   const counts: Record<string, Record<string, number>> = {};
-  for (const r of rows) {
+  for (const r of new Map(rows.map((r) => [r.CODE, r])).values()) {
     const c = (counts[r.DISH] ??= {});
     c[r.KITCHEN] = (c[r.KITCHEN] ?? 0) + 1;
   }

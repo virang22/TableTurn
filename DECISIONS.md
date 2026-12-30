@@ -34,3 +34,5 @@
 - Assumption: "morning" means before 12 noon India time.
 
 - 30 Dec (Zeba): online banquet self-booking is not in Release 1.0; recorded as a later-release item.
+
+- Assumption: duplicate rows are counted once for the most frequent station. On a tie, the station seen first in the file is used until Zeba confirms.
