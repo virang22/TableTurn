@@ -25,6 +25,7 @@ export interface CreateOrderInput {
 }
 
 export interface OrderItem {
+  plateSize: PlateSize;
   itemId: string;
   quantity: number;
   unitPrice: number;
