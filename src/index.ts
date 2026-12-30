@@ -3,6 +3,7 @@ import express, { Request, Response } from "express";
 import { PrismaClient } from "./generated/prisma/client";
 
 const prisma = new PrismaClient();
+import orderRoutes from "./orders/order.routes";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -29,6 +30,8 @@ app.get("/api/v1/outlets/:id/menu", async (req: Request, res: Response) => {
   });
   res.json(items);
 });
+// Order Management API
+app.use("/api/v1/orders", orderRoutes);
 
 app.listen(PORT, () => {
   console.log(`TableTurn server running on port ${PORT}`);
