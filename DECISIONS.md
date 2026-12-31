@@ -68,4 +68,4 @@
 
 ## Release 1.0 scope record
 
-This file is the canonical record of release scope decisions. The 31 Dec CR-001 approval adds Nihari table booking and moves Table QR Ordering to the next release. All other scope decisions remain unchanged.
+The canonical Release 1.0 scope record is [Release_1.0.md](Documents/Client_approved/Release_1.0.md). The 31 Dec CR-001 approval adds Nihari table booking and moves Table QR Ordering to the next release. All other scope decisions remain unchanged.
