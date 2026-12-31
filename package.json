@@ -8,7 +8,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/index.js",
-    "test": "npm run build && node --test dist/orders/order.validation.test.js dist/orders/order.status.test.js dist/orders/order.calculation.test.js dist/orders/order.service.test.js dist/menu.rules.test.js dist/auth/password.test.js dist/auth/auth.service.test.js dist/auth/session.test.js dist/auth/auth.middleware.test.js dist/auth/role.middleware.test.js dist/orders/order.pricing.test.js dist/orders/order.availability.test.js dist/orders/order.database.service.test.js",
+    "test": "npm run build && node --test dist/orders/order.validation.test.js dist/orders/order.status.test.js dist/orders/order.calculation.test.js dist/orders/order.service.test.js dist/menu.rules.test.js dist/auth/password.test.js dist/auth/auth.service.test.js dist/auth/session.test.js dist/auth/auth.middleware.test.js dist/auth/role.middleware.test.js dist/orders/order.pricing.test.js dist/orders/order.availability.test.js dist/orders/order.database.service.test.js dist/orders/order.storage.validation.test.js",
     "test:integration": "npm run build && node --test --test-concurrency=1 dist/auth/session.integration.test.js dist/auth/auth.http.integration.test.js dist/auth/tenant.integration.test.js"
   },
   "keywords": [
