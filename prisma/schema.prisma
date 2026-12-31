@@ -28,7 +28,14 @@ model MenuItem {
   timeSlot  String?
   available Boolean @default(true)
 
+  companyId String?
+  outletId  String?
+
+  tenantCompany Company? @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tenantOutlet  Outlet?  @relation(fields: [companyId, outletId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+
   @@unique([company, code])
+  @@unique([companyId, outletId, code])
 }
 
 model Company {
@@ -39,9 +46,10 @@ model Company {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  outlets Outlet[]
-  staff   Staff[]
-  orders  Order[]
+  outlets   Outlet[]
+  staff     Staff[]
+  orders    Order[]
+  menuItems MenuItem[]
 }
 
 model Outlet {
@@ -53,10 +61,11 @@ model Outlet {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  company  Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  stations Station[]
-  staff    Staff[]
-  orders   Order[]
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  stations  Station[]
+  staff     Staff[]
+  orders    Order[]
+  menuItems MenuItem[]
 
   @@unique([companyId, code])
   @@unique([companyId, id])
