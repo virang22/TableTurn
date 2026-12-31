@@ -60,3 +60,12 @@
 ### Follow-up
 
 - Notify Zeba if the final estimate changes.
+
+### Approval reference and scope
+
+- Approval recorded on 31 Dec 2026 in [PR #7](https://github.com/virang22/TableTurn/pull/7), commit 9a6c19d. The original written reply reference still needs to be added from the Team Workspace.
+- This approval supersedes the earlier first-slice-only gate for CR-001 only. Other banquet and release work remains subject to approval.
+
+## Release 1.0 scope record
+
+This file is the canonical record of release scope decisions. The 31 Dec CR-001 approval adds Nihari table booking and moves Table QR Ordering to the next release. All other scope decisions remain unchanged.
