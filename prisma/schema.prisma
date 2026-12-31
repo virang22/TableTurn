@@ -14,8 +14,9 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
 model MenuItem {
-  id        Int    @id @default(autoincrement())
+  id        Int     @id @default(autoincrement())
   company   String
   outlet    String
   code      String
@@ -28,4 +29,44 @@ model MenuItem {
   available Boolean @default(true)
 
   @@unique([company, code])
+}
+
+model Company {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  outlets Outlet[]
+}
+
+model Outlet {
+  id        String   @id @default(uuid())
+  companyId String
+  code      String
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company  Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  stations Station[]
+
+  @@unique([companyId, code])
+}
+
+model Station {
+  id        String   @id @default(uuid())
+  outletId  String
+  code      String
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  outlet Outlet @relation(fields: [outletId], references: [id], onDelete: Restrict)
+
+  @@unique([outletId, code])
 }
