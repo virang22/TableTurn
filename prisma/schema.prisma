@@ -14,8 +14,9 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
 model MenuItem {
-  id        Int    @id @default(autoincrement())
+  id        Int     @id @default(autoincrement())
   company   String
   outlet    String
   code      String
@@ -28,4 +29,91 @@ model MenuItem {
   available Boolean @default(true)
 
   @@unique([company, code])
+}
+
+model Company {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  outlets Outlet[]
+  staff   Staff[]
+}
+
+model Outlet {
+  id        String   @id @default(uuid())
+  companyId String
+  code      String
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company  Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  stations Station[]
+  staff    Staff[]
+
+  @@unique([companyId, code])
+  @@unique([companyId, id])
+}
+
+model Station {
+  id        String   @id @default(uuid())
+  outletId  String
+  code      String
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  outlet Outlet @relation(fields: [outletId], references: [id], onDelete: Restrict)
+
+  @@unique([outletId, code])
+}
+
+enum StaffRole {
+  ADMINISTRATOR
+  OUTLET_MANAGER
+  WAITER
+  CASHIER
+  KITCHEN
+  BANQUET_DESK
+  VIEWER
+}
+
+model Staff {
+  sessions     StaffSession[]
+  id           String         @id @default(uuid())
+  companyId    String
+  outletId     String
+  name         String
+  credentialId String
+  passwordHash String
+  role         StaffRole
+  active       Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  outlet  Outlet  @relation(fields: [companyId, outletId], references: [companyId, id], onDelete: Restrict)
+
+  @@unique([companyId, credentialId])
+  @@index([companyId, outletId])
+}
+
+model StaffSession {
+  id        String    @id @default(uuid())
+  staffId   String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId])
+  @@index([expiresAt])
 }
