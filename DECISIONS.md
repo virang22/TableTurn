@@ -36,3 +36,27 @@
 - 30 Dec (Zeba): online banquet self-booking is not in Release 1.0; recorded as a later-release item.
 
 - Assumption: only the first row of a duplicate code is counted and saved. A dish with a station tie stays unavailable until Zeba confirms its station.
+
+
+## 31 Dec 2026: CR-001 — Client approval
+
+### Approved by Zeba Rizvi
+
+- Include Nihari table booking (CR-001) in Release 1.0.
+- Move Table QR Ordering to the next release.
+- Approved estimate: 5–6 developer-days, including testing.
+- The kitchen holds the fixed number of Nihari portions for
+  the booked table. The counter can sell only unreserved portions.
+- On cancellation, return held portions to counter sale once
+  the cancellation is recorded.
+- For a no-show, return unclaimed portions to counter sale
+  30 minutes after the booked time.
+
+### Assumption
+
+- Assume no advance payment for now. The advance amount
+  remains undecided.
+
+### Follow-up
+
+- Notify Zeba if the final estimate changes.
