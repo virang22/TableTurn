@@ -1,7 +1,7 @@
 # TableTurn — Decision Log v0.4
 
 Source: Zeba Rizvi, written response to the 20 client questions. Receipt date: [enter actual date from Team Workspace].
-Record date and owner in the repository when committing. No written design approval has been received in this response.
+Record date and owner in the repository when committing. Historical client answers below; see the latest approval tracking and follow-up for the subsequent written approval of v0.4.
 
 | ID | Decision | Status | Source |
 |---|---|---|---|
@@ -34,12 +34,14 @@ Record date and owner in the repository when committing. No written design appro
 - Flag affected records for review where the available data is insufficient.
 
 ## Approval tracking
-- Design v0.4: pending written approval.
-- Sent date / workspace reference: [fill after sending].
-- Approval date / saved reply location: [fill after receipt].
-- No build beyond first slice until written approval is on file.
+- Design v0.4: approved in writing by Zeba Rizvi, for the first slice only.
+- Sent date / workspace reference: [fill from Team Workspace].
+- Approval date / saved reply location: [enter actual date and link to Zeba's reply].
+- Approval basis: batch/plate linkage, same-outlet handi restriction, package contents and half-plate pricing rule.
+- No build beyond the first slice is authorized by this approval. Ask Zeba before building anything dependent on package prices or Platinum addition quantities.
+- Import details and staff access rules remain open pending client confirmation.
 ## Client review of v0.2 and v0.3 — follow-up
-Receipt date: [enter actual date from Team Workspace]. Client: Zeba Rizvi. Written approval still pending.
+Receipt date: [enter actual date from Team Workspace]. Client: Zeba Rizvi. Historical review; see latest approval tracking for subsequent approval.
 - D021 (confirmed, latest reply point 1): link each biryani type to batches with capacity and remaining plate counts in the data model and summary.
 - D022 (confirmed, latest reply point 2): no handi booking or stocking at any outlet other than its assigned outlet.
 - D023 (confirmed, latest reply point 3): Silver = 1 biryani, 2 curries, 1 kebab, 2 breads, 1 dessert; Gold = Silver + 1 kebab + 1 dessert; Platinum = Gold + galouti + nihari.
@@ -56,4 +58,25 @@ Receipt date: [enter actual date from Team Workspace]. Client: Zeba Rizvi. Writt
 - D013–D020: station ties, outlet timing, missing half price, manager approval, cancellation refunds, payment modes, confirmation fields and UAT date remain assumptions.
 - Administrator/Viewer access, login identifier and staff administration remain open.
 - Rounding ties, half pricing applicability to handis and breads, package prices and Platinum addition quantities remain open.
-- Written approval of v0.4 remains pending. No work beyond first slice until approval is on file.
+- Historical status: v0.4 approval was pending at this stage. See latest approval tracking for first-slice-only approval.
+
+
+## Latest client approval — Design v0.4
+Source: Zeba Rizvi, written reply to design v0.4 and decision log.
+Receipt date / workspace reference: [enter actual date and link from Team Workspace].
+
+### Confirmed
+- D030: Design v0.4 approved on the stated basis; continue with the first slice only (companies, outlets and staff login, plus the Day 10 example of one biryani order from a batch at one outlet).
+- D031: Approval covers the presented biryani-to-batch plate counts, handi outlet restriction, Silver/Gold/Platinum contents and half-plate price rule (60% of full price, rounded to Rs 10).
+
+### Open / approval gates
+- D032: Package prices and Platinum addition quantities remain open. Ask Zeba again before building anything dependent on them.
+- D033: Import details remain open pending Zeba's confirmation; flag insufficient or ambiguous records rather than inventing values.
+- D034: Staff access rules remain open pending Zeba's confirmation, including Administrator/Viewer access, login identifier and staff administration.
+- D035: Keep the loading steps, section 10 targets and risks in view for the next design version, as requested by Zeba. Carry them forward from the original design/request; do not treat them as approved by this reply.
+
+### Scope and next actions
+- Proceed with the approved first slice only; do not treat approval as authorization for later batch, banquet or other release work.
+- Keep existing assumptions and unresolved items above visible; do not promote them to confirmed without client confirmation.
+- Update the next design version with loading steps, section 10 targets and risks, and reference this approval and the open decisions.
+- Save the written reply in the Team Workspace and fill in the actual receipt date and reference above.
