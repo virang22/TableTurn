@@ -36,3 +36,9 @@
 - 30 Dec (Zeba): online banquet self-booking is not in Release 1.0; recorded as a later-release item.
 
 - Assumption: only the first row of a duplicate code is counted and saved. A dish with a station tie stays unavailable until Zeba confirms its station.
+
+## 1 Jan 2027: Order Desk role assignment (team assumption)
+- The BRD defines no dedicated Order Desk staff role. Pravin agreed on 1 Jan 2027 that CASHIER and OUTLET_MANAGER may create order_desk orders within their authenticated assigned outlet.
+- WAITER is restricted to Captain, CASHIER may use Counter and Order Desk, and OUTLET_MANAGER may use Counter, Captain and Order Desk. BANQUET_DESK is for bookings, not order creation. No implicit administrator bypass.
+- This is a team-approved implementation assumption, not written client approval. Confirm final staff permissions with the client; record any changes before production rollout.
+- Table QR remains inactive in this staff API pending mentor clarification of the BRD Annexure A and CR-001 release-scope conflict.

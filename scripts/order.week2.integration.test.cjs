@@ -162,31 +162,34 @@ test("Week 2: approved order channels and persistent status transitions", { time
     const ids = {};
     for (const [source, actor, key] of [
       ["counter", cashier, "counter"], ["captain", waiter, "captain"],
-      ["counter", manager, "managerCounter"], ["captain", manager, "managerCaptain"]
+      ["counter", manager, "managerCounter"], ["captain", manager, "managerCaptain"],
+      ["order_desk", cashier, "cashierDesk"], ["order_desk", manager, "managerDesk"]
     ]) {
       await t.test("Persist " + source + " by " + actor.staff.role + " with correct server prices and source", async () => {
         ids[key] = await create(source, actor);
       });
     }
-    assert.ok(ids.counter && ids.captain && ids.managerCounter && ids.managerCaptain, "Channel setup must succeed");
+    assert.ok(ids.counter && ids.captain && ids.managerCounter && ids.managerCaptain && ids.cashierDesk && ids.managerDesk, "Channel setup must succeed");
     const id = ids.counter, captainId = ids.captain, managerId = ids.managerCounter;
-    await t.test("All four orders deduct exact batch stock", async () => assert.equal(await stock(), 216));
-    await t.test("Unconfirmed sources and mismatched roles cannot create orders", async () => {
+    await t.test("All six orders deduct exact batch stock", async () => assert.equal(await stock(), 184));
+    await t.test("Customer QR and mismatched roles cannot create orders", async () => {
       const before = await stock(), count = await db.order.count({ where: { companyId: a.id } });
       for (const actor of [cashier, waiter, manager, desk, admin, kitchen, viewer]) {
-        for (const source of ["table_qr", "order_desk"]) {
+        for (const source of ["table_qr"]) {
           assert.equal((await request("POST", "/api/v1/orders", createInput(source), actor)).status, 403);
         }
       }
       for (const actor of [desk, admin, kitchen, viewer]) {
-        for (const source of ["counter", "captain"]) {
+        for (const source of ["counter", "captain", "order_desk"]) {
           assert.equal((await request("POST", "/api/v1/orders", createInput(source), actor)).status, 403);
         }
       }
       assert.equal((await request("POST", "/api/v1/orders", createInput("counter"), waiter)).status, 403);
       assert.equal((await request("POST", "/api/v1/orders", createInput("captain"), cashier)).status, 403);
       await assert.rejects(() => createStockedOrder(db, desk.context, createInput("counter")), e => e.status === 403);
-      await assert.rejects(() => createStockedOrder(db, manager.context, createInput("order_desk")), e => e.status === 403);
+      assert.equal((await request("POST", "/api/v1/orders", createInput("order_desk"), waiter)).status, 403);
+      await assert.rejects(() => createStockedOrder(db, waiter.context, createInput("order_desk")), e => e.status === 403);
+      await assert.rejects(() => createStockedOrder(db, desk.context, createInput("order_desk")), e => e.status === 403);
       await assert.rejects(() => createStockedOrder(db, {...manager.context, outletId: other.id}, createInput("counter")), e => e.status === 401);
       assert.equal(await stock(), before);
       assert.equal(await db.order.count({ where: { companyId: a.id } }), count);
