@@ -13,7 +13,8 @@
     "test:order-integration": "npm run build && node --test --test-concurrency=1 dist/orders/order.tenant.repository.integration.test.js dist/orders/order.persistence.integration.test.js",
     "test:first-slice": "npm run build && node --test scripts/order.first-slice.integration.test.cjs",
     "test:week2": "npm run build && node --test scripts/order.week2.integration.test.cjs",
-    "test:api-integration": "npm run build && node --test scripts/order.week2.integration.test.cjs"
+    "test:api-integration": "npm run build && node --test scripts/order.week2.integration.test.cjs",
+    "test:nihari": "npm run build && node --test scripts/nihari.stock.integration.test.cjs"
   },
   "keywords": [
     "tableturn",

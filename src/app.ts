@@ -7,6 +7,7 @@ import { requireAuthentication } from "./auth/auth.middleware";
 import { createAuthenticatedOrderRouter } from "./orders/order.authenticated.routes";
 import { orderCreationRoles } from "./orders/order.source.policy";
 import { onSale } from "./menu-rules";
+import { indiaServiceDate } from "./nihari/nihari.stock.service";
 
 // App factory for the real application and isolated HTTP integration tests.
 export function createApp(prisma: PrismaClient) {
@@ -64,6 +65,11 @@ export function createApp(prisma: PrismaClient) {
         select: {
           id: true, code: true, name: true, section: true, station: true,
           fullPrice: true, halfPrice: true, timeSlot: true, available: true,
+          nihariStockEnabled: true,
+          nihariStocks: {
+            where: { serviceDate: indiaServiceDate(at) },
+            select: { availablePortions: true }
+          },
           dumBatches: {
             where: { open: true, remainingTenths: { gt: 0 } },
             select: { id: true, remainingTenths: true }
@@ -71,8 +77,10 @@ export function createApp(prisma: PrismaClient) {
         },
         orderBy: { code: "asc" }
       });
-      res.json(items.filter(item => onSale(item.timeSlot, at)).map(({ dumBatches, ...item }) =>
-        mayOrder ? { ...item, batches: dumBatches } : item
+      res.json(items.filter(item => onSale(item.timeSlot, at)).map(({ dumBatches, nihariStocks, nihariStockEnabled, ...item }) =>
+        mayOrder ? (nihariStockEnabled
+          ? { ...item, batches: [], nihariAvailablePortions: nihariStocks[0]?.availablePortions ?? 0 }
+          : { ...item, batches: dumBatches }) : item
       ));
     } catch (error) { next(error); }
   });
