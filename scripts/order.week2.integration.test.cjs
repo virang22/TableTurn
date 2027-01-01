@@ -2,11 +2,11 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { randomUUID } = require("node:crypto");
-const express = require("express");
 const { PrismaClient } = require("../dist/generated/prisma/client");
 const { hashPassword } = require("../dist/auth/password");
 const { createStaffSession } = require("../dist/auth/session.service");
-const { createAuthenticatedOrderRouter } = require("../dist/orders/order.authenticated.routes");
+const { createApp } = require("../dist/app");
+const { createStockedOrder } = require("../dist/orders/order.stock.service");
 const { updatePersistentOrderStatus } = require("../dist/orders/order.status.service");
 
 const dbURL = new URL(process.env.DATABASE_URL || "postgresql://invalid/invalid");
@@ -47,6 +47,7 @@ test("Week 2: approved order channels and persistent status transitions", { time
     const cashier2 = await createStaff(a, main, "CASHIER", "CASHIER2");
     const waiter = await createStaff(a, main, "WAITER");
     const desk = await createStaff(a, main, "BANQUET_DESK");
+    const manager = await createStaff(a, main, "OUTLET_MANAGER");
     const kitchen = await createStaff(a, main, "KITCHEN");
     const viewer = await createStaff(a, main, "VIEWER");
     const admin = await createStaff(a, main, "ADMINISTRATOR");
@@ -62,9 +63,24 @@ test("Week 2: approved order channels and persistent status transitions", { time
       capacityTenths: 280, remainingTenths: 280
     } });
 
-    const app = express();
-    app.use(express.json());
-    app.use("/orders", createAuthenticatedOrderRouter(db));
+    const foreignMenu = await db.menuItem.create({ data: {
+      company: b.code, outlet: foreign.code, companyId: b.id, outletId: foreign.id,
+      code: "W2BIRYANI", section: "Biryani", name: "Foreign test biryani",
+      fullPrice: 999, halfPrice: 600, station: "TEST", available: true
+    } });
+    await db.menuItem.create({ data: {
+      company: a.code, outlet: other.code, companyId: a.id, outletId: other.id,
+      code: "W2OTHER", section: "Biryani", name: "Other outlet food",
+      fullPrice: 500, station: "TEST", available: true
+    } });
+    await db.menuItem.create({ data: {
+      company: a.code, outlet: main.code, companyId: a.id, outletId: main.id,
+      code: "W2BLOCKED", section: "Biryani", name: "Unavailable food",
+      fullPrice: 500, station: "TEST", available: false
+    } });
+    const station = await db.station.create({ data: { outletId: main.id, code: "TEST", name: "Test station" } });
+    const foreignStation = await db.station.create({ data: { outletId: foreign.id, code: "TEST", name: "Foreign test station" } });
+    const app = createApp(db);
     await new Promise((resolve, reject) => {
       server = app.listen(0, "127.0.0.1", resolve);
       server.once("error", reject);
@@ -86,7 +102,7 @@ test("Week 2: approved order channels and persistent status transitions", { time
     const orderState = id => db.order.findUniqueOrThrow({ where: { id }, include: { items: true } });
     const stock = async () => (await db.dumBatch.findUniqueOrThrow({ where: { id: batch.id } })).remainingTenths;
     const create = async (source, actor) => {
-      const res = await request("POST", "/orders", createInput(source), actor);
+      const res = await request("POST", "/api/v1/orders", createInput(source), actor);
       assert.equal(res.status, 201, JSON.stringify(res.body));
       const saved = await orderState(res.body.data.id);
       assert.equal(saved.companyId, a.id); assert.equal(saved.outletId, main.id);
@@ -99,7 +115,7 @@ test("Week 2: approved order channels and persistent status transitions", { time
       return saved.id;
     };
     const patch = (id, status, actor, extra = {}) =>
-      request("PATCH", "/orders/" + id + "/status", { status, ...extra }, actor);
+      request("PATCH", "/api/v1/orders/" + id + "/status", { status, ...extra }, actor);
     async function unchanged(id, before) {
       const after = await orderState(id);
       assert.equal(after.status, before.status);
@@ -108,20 +124,70 @@ test("Week 2: approved order channels and persistent status transitions", { time
       assert.deepEqual(after.items.slice().sort((a,b)=>a.id.localeCompare(b.id)),
         before.items.slice().sort((a,b)=>a.id.localeCompare(b.id)));
     }
+    await t.test("Real application mounts health, auth, tenant and authenticated menu routes", async () => {
+      assert.equal((await request("GET", "/health")).status, 200);
+      assert.equal((await request("GET", "/api/v1/auth/me")).status, 401);
+      assert.equal((await request("GET", "/api/v1/auth/me", undefined, cashier)).status, 200);
+      const loggedIn = await request("POST", "/api/v1/auth/login", {
+        companyCode: a.code, credentialId: "CASHIER", password
+      });
+      assert.equal(loggedIn.status, 200);
+      assert.equal((await request("GET", "/api/v1/outlets/" + main.id, undefined, cashier)).status, 200);
+      assert.equal((await request("GET", "/api/v1/outlets/" + foreign.id, undefined, cashier)).status, 404);
+      assert.equal((await request("GET", "/api/v1/stations/" + station.id, undefined, cashier)).status, 200);
+      assert.equal((await request("GET", "/api/v1/stations/" + foreignStation.id, undefined, cashier)).status, 404);
+      const path = "/api/v1/outlets/" + main.id + "/menu";
+      assert.equal((await request("GET", path)).status, 401);
+      const own = await request("GET", path, undefined, manager);
+      assert.equal(own.status, 200);
+      assert.equal(own.body.length, 1);
+      assert.equal(own.body[0].id, menu.id);
+      assert.equal(own.body[0].fullPrice, 300);
+      assert.deepEqual(own.body[0].batches, [{ id: batch.id, remainingTenths: 280 }]);
+      const named = await request("GET", "/api/v1/outlets/MAIN/menu", undefined, cashier);
+      assert.equal(named.status, 200);
+      assert.equal(named.body[0].id, menu.id);
+      const booking = await request("GET", path, undefined, desk);
+      assert.equal(booking.status, 200);
+      assert.equal(booking.body[0].batches, undefined);
+      assert.equal((await request("GET", "/api/v1/outlets/" + other.id + "/menu", undefined, cashier)).status, 404);
+      assert.equal((await request("GET", "/api/v1/outlets/" + foreign.id + "/menu", undefined, cashier)).status, 404);
+      const foreignResult = await request("GET", "/api/v1/outlets/MAIN/menu", undefined, foreignKitchen);
+      assert.equal(foreignResult.status, 200);
+      assert.equal(foreignResult.body[0].id, foreignMenu.id);
+      assert.equal(foreignResult.body[0].fullPrice, 999);
+      assert.equal((await request("POST", "/api/v1/orders", createInput("counter"))).status, 401);
+      assert.equal(await stock(), 280);
+    });
     const ids = {};
-    for (const [source, actor] of [["counter", cashier], ["captain", waiter], ["order_desk", desk]]) {
-      await t.test("Persist " + source + " with correct server prices and source", async () => {
-        ids[source] = await create(source, actor);
+    for (const [source, actor, key] of [
+      ["counter", cashier, "counter"], ["captain", waiter, "captain"],
+      ["counter", manager, "managerCounter"], ["captain", manager, "managerCaptain"]
+    ]) {
+      await t.test("Persist " + source + " by " + actor.staff.role + " with correct server prices and source", async () => {
+        ids[key] = await create(source, actor);
       });
     }
-    assert.ok(ids.counter && ids.captain && ids.order_desk, "Channel setup must succeed");
-    const id = ids.counter, captainId = ids.captain, deskId = ids.order_desk;
-    await t.test("All three orders deduct exact batch stock", async () => assert.equal(await stock(), 232));
-    await t.test("Table QR is deferred; mismatched roles cannot create orders", async () => {
+    assert.ok(ids.counter && ids.captain && ids.managerCounter && ids.managerCaptain, "Channel setup must succeed");
+    const id = ids.counter, captainId = ids.captain, managerId = ids.managerCounter;
+    await t.test("All four orders deduct exact batch stock", async () => assert.equal(await stock(), 216));
+    await t.test("Unconfirmed sources and mismatched roles cannot create orders", async () => {
       const before = await stock(), count = await db.order.count({ where: { companyId: a.id } });
-      assert.equal((await request("POST", "/orders", createInput("table_qr"), cashier)).status, 403);
-      assert.equal((await request("POST", "/orders", createInput("counter"), waiter)).status, 403);
-      assert.equal((await request("POST", "/orders", createInput("order_desk"), admin)).status, 403);
+      for (const actor of [cashier, waiter, manager, desk, admin, kitchen, viewer]) {
+        for (const source of ["table_qr", "order_desk"]) {
+          assert.equal((await request("POST", "/api/v1/orders", createInput(source), actor)).status, 403);
+        }
+      }
+      for (const actor of [desk, admin, kitchen, viewer]) {
+        for (const source of ["counter", "captain"]) {
+          assert.equal((await request("POST", "/api/v1/orders", createInput(source), actor)).status, 403);
+        }
+      }
+      assert.equal((await request("POST", "/api/v1/orders", createInput("counter"), waiter)).status, 403);
+      assert.equal((await request("POST", "/api/v1/orders", createInput("captain"), cashier)).status, 403);
+      await assert.rejects(() => createStockedOrder(db, desk.context, createInput("counter")), e => e.status === 403);
+      await assert.rejects(() => createStockedOrder(db, manager.context, createInput("order_desk")), e => e.status === 403);
+      await assert.rejects(() => createStockedOrder(db, {...manager.context, outletId: other.id}, createInput("counter")), e => e.status === 401);
       assert.equal(await stock(), before);
       assert.equal(await db.order.count({ where: { companyId: a.id } }), count);
     });
@@ -144,7 +210,7 @@ test("Week 2: approved order channels and persistent status transitions", { time
       for (const invalid of [null, 1, "READY", "unknown", {}, []]) {
         assert.equal((await patch(id,invalid,kitchen)).status,400);
       }
-      assert.equal((await request("PATCH","/orders/"+id+"/status",{},kitchen)).status,400);
+      assert.equal((await request("PATCH","/api/v1/orders/"+id+"/status",{},kitchen)).status,400);
       await unchanged(id,before);
     });
     await t.test("Illegal pending-to-served and repeated pending rejected", async () => {
@@ -158,6 +224,8 @@ test("Week 2: approved order channels and persistent status transitions", { time
       const before = await orderState(id);
       assert.equal((await patch(id,"preparing",cashier)).status,403);
       assert.equal((await patch(id,"cancelled",cashier2)).status,403);
+      assert.equal((await patch(id,"cancelled",manager)).status,403);
+      assert.equal((await patch(id,"cancelled",desk)).status,403);
       await unchanged(id,before);
     });
     await t.test("Kitchen moves pending to preparing; client cannot change tenant, price or owner", async () => {
@@ -205,10 +273,10 @@ test("Week 2: approved order channels and persistent status transitions", { time
       await unchanged(captainId,cancelled); assert.equal(await stock(),beforeStock);
     });
     await t.test("Preparing-to-cancelled allowed for creator without invented stock return", async () => {
-      assert.equal((await patch(deskId,"preparing",kitchen)).status,200);
+      assert.equal((await patch(managerId,"preparing",kitchen)).status,200);
       const beforeStock=await stock();
-      assert.equal((await patch(deskId,"cancelled",desk)).status,200);
-      assert.equal((await orderState(deskId)).status,"cancelled");
+      assert.equal((await patch(managerId,"cancelled",manager)).status,200);
+      assert.equal((await orderState(managerId)).status,"cancelled");
       assert.equal(await stock(),beforeStock);
     });
     await t.test("Concurrent identical transitions accept exactly one", async () => {
@@ -240,6 +308,7 @@ test("Week 2: approved order channels and persistent status transitions", { time
           await tx.menuItem.deleteMany({ where });
           await tx.staffSession.deleteMany({ where: { staff: where } });
           await tx.staff.deleteMany({ where });
+          await tx.station.deleteMany({ where: { outlet: where } });
           await tx.outlet.deleteMany({ where });
           await tx.company.deleteMany({ where: { id: { in: companyIds } } });
         });

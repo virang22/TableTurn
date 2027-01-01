@@ -1,4 +1,4 @@
-import type { PrismaClient, StaffRole } from "../generated/prisma/client";
+import type { PrismaClient } from "../generated/prisma/client";
 import { validateCreateOrder } from "./order.validation";
 import { createOrder } from "./order.service";
 import { loadTenantOrderMenu } from "./order.tenant.repository";
@@ -6,9 +6,7 @@ import { persistOrder, type OrderStaffContext } from "./order.persistence.reposi
 import { validateOrderStorageLimits, POSTGRES_INT_MAX } from "./order.storage.validation";
 import { OrderApiError } from "./order.api.errors";
 
-const sourceRoles: Record<string, StaffRole> = {
-  counter: "CASHIER", captain: "WAITER", order_desk: "BANQUET_DESK"
-};
+import { canUseOrderSource } from "./order.source.policy";
 
 // First-slice candidate only: all lines require an explicitly supplied batch.
 // No automatic batch selection or unapproved QR/handi booking.
@@ -29,7 +27,7 @@ export async function createStockedOrder(prisma: PrismaClient, context: OrderSta
       select: { role: true }
     });
     if (!staff) throw new OrderApiError(401, "Invalid staff context");
-    if (sourceRoles[validation.data.source] !== staff.role)
+    if (!canUseOrderSource(staff.role, validation.data.source))
       throw new OrderApiError(403, "Order source is not permitted for this role");
     const codes = validation.data.items.map(i => i.itemId);
     const menu = await loadTenantOrderMenu(tx, context.companyId, context.outletId, codes);

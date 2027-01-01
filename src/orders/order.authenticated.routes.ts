@@ -6,10 +6,11 @@ import { createAuthenticatedOrderController } from "./order.authenticated.contro
 import { orderApiErrorHandler } from "./order.api.errors";
 import { createOrderStatusController } from "./order.status.controller";
 import { localStatusRoles } from "./order.status.service";
+import { orderCreationRoles } from "./order.source.policy";
 
-// Kept unmounted in production until the team approves the role/source matrix.
+// Integrated review candidate: only confirmed staff sources are permitted.
 export function createAuthenticatedOrderRouter(prisma: PrismaClient,
-  allowedRoles: readonly StaffRole[] = ["CASHIER", "WAITER", "BANQUET_DESK"]) {
+  allowedRoles: readonly StaffRole[] = orderCreationRoles) {
   const router = Router();
   router.use((_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); });
   router.post("/", requireAuthentication(prisma), requireRoles(...allowedRoles), createAuthenticatedOrderController(prisma));

@@ -1,8 +1,9 @@
 import type { PrismaClient, StaffRole } from "../generated/prisma/client";
-import type { OrderStatus, OrderSource } from "./order.types";
+import type { OrderStatus } from "./order.types";
 import type { OrderStaffContext } from "./order.persistence.repository";
 import { canUpdateOrderStatus } from "./order.status";
 import { OrderApiError } from "./order.api.errors";
+import { canUseOrderSource, orderCreationRoles } from "./order.source.policy";
 
 const validStatuses: readonly OrderStatus[] = [
   "pending", "preparing", "ready", "served", "cancelled"
@@ -10,11 +11,8 @@ const validStatuses: readonly OrderStatus[] = [
 
 // Proposed local-only access policy; final staff access rules are not approved.
 export const localStatusRoles: readonly StaffRole[] = [
-  "KITCHEN", "WAITER", "CASHIER", "BANQUET_DESK"
+  "KITCHEN", ...orderCreationRoles
 ];
-const creatorRole: Partial<Record<OrderSource, StaffRole>> = {
-  counter: "CASHIER", captain: "WAITER", order_desk: "BANQUET_DESK"
-};
 
 export function parseStatusUpdate(input: unknown): OrderStatus {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
@@ -71,7 +69,7 @@ export async function updatePersistentOrderStatus(
       ((nextStatus === "preparing" || nextStatus === "ready") && staff.role === "KITCHEN") ||
       (nextStatus === "served" && staff.role === "WAITER") ||
       (nextStatus === "cancelled" && existing.staffId === context.staffId &&
-        creatorRole[existing.source] === staff.role);
+        canUseOrderSource(staff.role, existing.source));
 
     if (!permitted) throw new OrderApiError(403, "Status transition access denied");
 
