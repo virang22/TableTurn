@@ -28,7 +28,16 @@ model MenuItem {
   timeSlot  String?
   available Boolean @default(true)
 
+  companyId String?
+  outletId  String?
+
+  tenantCompany Company?   @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tenantOutlet  Outlet?    @relation(fields: [companyId, outletId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  dumBatches    DumBatch[]
+
   @@unique([company, code])
+  @@unique([companyId, outletId, code])
+  @@unique([companyId, outletId, id])
 }
 
 model Company {
@@ -39,8 +48,10 @@ model Company {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  outlets Outlet[]
-  staff   Staff[]
+  outlets   Outlet[]
+  staff     Staff[]
+  orders    Order[]
+  menuItems MenuItem[]
 }
 
 model Outlet {
@@ -52,9 +63,11 @@ model Outlet {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  company  Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  stations Station[]
-  staff    Staff[]
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  stations  Station[]
+  staff     Staff[]
+  orders    Order[]
+  menuItems MenuItem[]
 
   @@unique([companyId, code])
   @@unique([companyId, id])
@@ -99,8 +112,10 @@ model Staff {
 
   company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
   outlet  Outlet  @relation(fields: [companyId, outletId], references: [companyId, id], onDelete: Restrict)
+  orders  Order[]
 
   @@unique([companyId, credentialId])
+  @@unique([companyId, outletId, id])
   @@index([companyId, outletId])
 }
 
@@ -116,4 +131,92 @@ model StaffSession {
 
   @@index([staffId])
   @@index([expiresAt])
+}
+
+enum OrderSource {
+  counter
+  captain
+  table_qr
+  order_desk
+}
+
+enum OrderStatus {
+  pending
+  preparing
+  ready
+  served
+  cancelled
+}
+
+enum PlateSize {
+  full
+  half
+}
+
+model Order {
+  id        String      @id @default(uuid())
+  companyId String
+  outletId  String
+  staffId   String
+  source    OrderSource
+  status    OrderStatus @default(pending)
+  total     Int
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  outlet  Outlet  @relation(fields: [companyId, outletId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  staff   Staff   @relation(fields: [companyId, outletId, staffId], references: [companyId, outletId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  items            OrderItem[]
+  batchAllocations OrderBatchAllocation[]
+
+  @@unique([companyId, outletId, id])
+  @@index([companyId, outletId, createdAt])
+  @@index([companyId, outletId, status])
+  @@index([staffId])
+}
+
+model OrderItem {
+  id        String    @id @default(uuid())
+  orderId   String
+  itemId    String
+  plateSize PlateSize
+  quantity  Int
+  unitPrice Int
+  subtotal  Int
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([orderId])
+}
+
+model DumBatch {
+  id              String                 @id @default(uuid())
+  companyId       String
+  outletId        String
+  menuItemId      Int
+  capacityTenths  Int
+  remainingTenths Int
+  open            Boolean                @default(true)
+  createdAt       DateTime               @default(now())
+  menuItem        MenuItem               @relation(fields: [companyId, outletId, menuItemId], references: [companyId, outletId, id], onDelete: Restrict, onUpdate: Restrict)
+  allocations     OrderBatchAllocation[]
+
+  @@unique([companyId, outletId, id])
+  @@index([companyId, outletId, menuItemId, open])
+}
+
+model OrderBatchAllocation {
+  id          String   @id @default(uuid())
+  companyId   String
+  outletId    String
+  orderId     String
+  batchId     String
+  unitsTenths Int
+  order       Order    @relation(fields: [companyId, outletId, orderId], references: [companyId, outletId, id], onDelete: Restrict, onUpdate: Restrict)
+  batch       DumBatch @relation(fields: [companyId, outletId, batchId], references: [companyId, outletId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([orderId, batchId])
+  @@index([batchId])
 }

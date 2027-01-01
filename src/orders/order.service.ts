@@ -2,11 +2,11 @@
 import { randomUUID } from "node:crypto";
 import { Order } from "./order.types";
 import { validateCreateOrder } from "./order.validation";
-import { calculateOrderTotal } from "./order.calculation";
+import { calculateOrderTotal, OrderMenuItem } from "./order.calculation";
 
 export function createOrder(
   input: unknown,
-  menuPrices: ReadonlyMap<string, number>
+  menuPrices: ReadonlyMap<string, number | OrderMenuItem>
 ): Order {
 
   const validation = validateCreateOrder(input);

@@ -1,9 +1,13 @@
+﻿import { OrderItem, OrderItemInput } from "./order.types";
+import { resolveMenuPrice, MenuItemPrices } from "./order.pricing";
+import { validateMenuAvailability, MenuAvailability } from "./order.availability";
 
-import { OrderItem, OrderItemInput } from "./order.types";
+export interface OrderMenuItem extends MenuItemPrices, MenuAvailability {}
 
 export function calculateOrderTotal(
   items: OrderItemInput[],
-  menuPrices: ReadonlyMap<string, number>
+  menuPrices: ReadonlyMap<string, number | OrderMenuItem>,
+  at: Date = new Date()
 ): { items: OrderItem[]; total: number } {
 
   if (items.length === 0) {
@@ -14,20 +18,31 @@ export function calculateOrderTotal(
 
   const calculatedItems: OrderItem[] = items.map((item) => {
 
-    const unitPrice = menuPrices.get(item.itemId);
+    const menuItem = menuPrices.get(item.itemId);
 
-    if (unitPrice === undefined) {
+    if (menuItem === undefined) {
       throw new Error(`Menu item not found: ${item.itemId}`);
-    }
-
-    if (!Number.isSafeInteger(unitPrice) || unitPrice < 0) {
-      throw new Error(`Invalid price for item: ${item.itemId}`);
     }
 
     if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
       throw new Error("Quantity must be a positive integer");
     }
 
+    const plateSize = item.plateSize === undefined ? "full" : item.plateSize;
+
+    const menu: OrderMenuItem =
+      typeof menuItem === "number"
+        ? {
+            fullPrice: menuItem,
+            halfPrice: null,
+            available: true,
+            timeSlot: null
+          }
+        : menuItem;
+
+    validateMenuAvailability(menu, at);
+
+    const unitPrice = resolveMenuPrice(menu, plateSize);
     const subtotal = unitPrice * item.quantity;
 
     if (!Number.isSafeInteger(subtotal) ||
@@ -39,14 +54,15 @@ export function calculateOrderTotal(
 
     return {
       itemId: item.itemId,
+      plateSize,
       quantity: item.quantity,
       unitPrice,
-      subtotal,
+      subtotal
     };
   });
 
   return {
     items: calculatedItems,
-    total,
+    total
   };
 }
