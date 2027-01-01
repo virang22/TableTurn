@@ -36,3 +36,36 @@
 - 30 Dec (Zeba): online banquet self-booking is not in Release 1.0; recorded as a later-release item.
 
 - Assumption: only the first row of a duplicate code is counted and saved. A dish with a station tie stays unavailable until Zeba confirms its station.
+
+
+## 31 Dec 2026: CR-001 — Client approval
+
+### Approved by Zeba Rizvi
+
+- Include Nihari table booking (CR-001) in Release 1.0.
+- Move Table QR Ordering to the next release.
+- Approved estimate: 5–6 developer-days, including testing.
+- The kitchen holds the fixed number of Nihari portions for
+  the booked table. The counter can sell only unreserved portions.
+- On cancellation, return held portions to counter sale once
+  the cancellation is recorded.
+- For a no-show, return unclaimed portions to counter sale
+  30 minutes after the booked time.
+
+### Assumption
+
+- Assume no advance payment for now. The advance amount
+  remains undecided.
+
+### Follow-up
+
+- Notify Zeba if the final estimate changes.
+
+### Approval reference and scope
+
+- Approval recorded on 31 Dec 2026 in [PR #7](https://github.com/virang22/TableTurn/pull/7), commit 9a6c19d. The original written reply reference still needs to be added from the Team Workspace.
+- This approval supersedes the earlier first-slice-only gate for CR-001 only. Other banquet and release work remains subject to approval.
+
+## Release 1.0 scope record
+
+The canonical Release 1.0 scope record is [Release_1.0.md](Documents/Client_approved/Release_1.0.md). The 31 Dec CR-001 approval adds Nihari table booking and moves Table QR Ordering to the next release. All other scope decisions remain unchanged.
