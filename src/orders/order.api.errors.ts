@@ -12,5 +12,5 @@ export const orderApiErrorHandler: ErrorRequestHandler = (error, _req, res, next
   if (error && typeof error === "object" && error.code === "P2034") {
     res.status(409).json({ status: "error", message: "Concurrent order conflict; retry" }); return;
   }
-  res.status(500).json({ status: "error", message: "Unable to create order" });
+  res.status(500).json({ status: "error", message: "Unable to process order" });
 };
