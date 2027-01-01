@@ -51,6 +51,17 @@
   the cancellation is recorded.
 - For a no-show, return unclaimed portions to counter sale
   30 minutes after the booked time.
+- Cancellation: Reserved portions return to counter availability
+  immediately when cancellation is recorded.
+- No-show: Unclaimed portions return to sale 30 minutes
+  after the booked time.
+- Advance Payment: No advance payment is required for now.
+  This is an explicit assumption for the current release.
+
+### Release Scope
+- CR-001 is included in Release 1.0.
+- Approved estimate: 5–6 developer-days.
+- Table QR Ordering is moved to the next release.
 
 ### Assumption
 
