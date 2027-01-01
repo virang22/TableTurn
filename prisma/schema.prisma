@@ -34,6 +34,8 @@ model MenuItem {
   tenantCompany Company?   @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   tenantOutlet  Outlet?    @relation(fields: [companyId, outletId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
   dumBatches    DumBatch[]
+  nihariStockEnabled Boolean @default(false)
+  nihariStocks NihariStock[]
 
   @@unique([company, code])
   @@unique([companyId, outletId, code])
@@ -219,4 +221,50 @@ model OrderBatchAllocation {
 
   @@unique([orderId, batchId])
   @@index([batchId])
+}
+
+enum NihariHoldStatus {
+  HELD
+  CANCELLED
+  NO_SHOW
+  FULFILLED
+}
+
+model NihariStock {
+  id                String       @id @default(uuid())
+  companyId         String
+  outletId          String
+  menuItemId        Int
+  serviceDate       DateTime     @db.Date
+  plannedPortions   Int
+  availablePortions Int
+  reservedPortions  Int          @default(0)
+  soldPortions      Int          @default(0)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  menuItem          MenuItem     @relation(fields: [companyId, outletId, menuItemId], references: [companyId, outletId, id], onDelete: Restrict, onUpdate: Restrict)
+  holds             NihariHold[]
+
+  @@unique([companyId, outletId, menuItemId, serviceDate])
+  @@unique([companyId, outletId, menuItemId, id])
+  @@index([companyId, outletId, serviceDate])
+}
+
+model NihariHold {
+  id         String           @id @default(uuid())
+  companyId  String
+  outletId   String
+  stockId    String
+  menuItemId Int
+  bookingRef String
+  bookedAt   DateTime
+  portions   Int
+  status     NihariHoldStatus @default(HELD)
+  createdAt  DateTime         @default(now())
+  closedAt   DateTime?
+  stock      NihariStock      @relation(fields: [companyId, outletId, menuItemId, stockId], references: [companyId, outletId, menuItemId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([companyId, outletId, menuItemId, bookingRef])
+  @@index([companyId, outletId, bookedAt, status])
+  @@index([stockId])
 }
