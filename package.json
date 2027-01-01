@@ -12,7 +12,8 @@
     "test:integration": "npm run build && node --test --test-concurrency=1 dist/auth/session.integration.test.js dist/auth/auth.http.integration.test.js dist/auth/tenant.integration.test.js",
     "test:order-integration": "npm run build && node --test --test-concurrency=1 dist/orders/order.tenant.repository.integration.test.js dist/orders/order.persistence.integration.test.js",
     "test:first-slice": "npm run build && node --test scripts/order.first-slice.integration.test.cjs",
-    "test:week2": "npm run build && node --test scripts/order.week2.integration.test.cjs"
+    "test:week2": "npm run build && node --test scripts/order.week2.integration.test.cjs",
+    "test:api-integration": "npm run build && node --test scripts/order.week2.integration.test.cjs"
   },
   "keywords": [
     "tableturn",
